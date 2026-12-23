@@ -15,7 +15,6 @@ catalog:
     "@types/node": ^26.6.11
     "@types/react": "19.2.3"
     "@types/react-dom": "19.2.3"
-    "@types/yazl": "^3.3.1"
     "@vap/core": "0.0.12"
     "@vap/shiki": "0.10.5"
     "diff": "^9.0.0"
@@ -50,6 +49,7 @@ catalog:
     "yaml-js": "^0.3.1"
     "@vencord/monaco-editor": "0.57.0-beta.4"
 
+    "@types/yazl": "^3.3.1"
     "eslint": "^10.13.0"
     "eslint-import-resolver-alias": "^1.1.2"
     "eslint-plugin-react": "^7.37.5"
