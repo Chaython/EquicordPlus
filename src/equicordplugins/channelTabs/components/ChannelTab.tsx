@@ -12,7 +12,7 @@ import { ActiveJoinedThreadsStore, Avatar, ChannelStore, PresenceStore, ReadStat
 
 const dotStyles = findCssClassesLazy("numberBadge", "baseShapeRound");
 
-function getChannelUnreadState(channelId: string) {
+export function getChannelUnreadState(channelId: string) {
     const channel = ChannelStore.getChannel(channelId);
     const newForumPostCount = channel?.guild_id && channel.isForumLikeChannel?.()
         ? ActiveJoinedThreadsStore.getNewThreadCount(channel.guild_id, channel.id)
@@ -66,9 +66,6 @@ export const NotificationDot = ({ channelIds }: { channelIds: string[]; }) => {
         <div
             data-has-mention={hasMention}
             className={classes(cl("notification-badge"), dotStyles.numberBadge, dotStyles.baseShapeRound)}
-            style={{
-                width: "16px"
-            }}
             ref={node => node?.style.setProperty("background-color",
                 hasMention ? "var(--danger-color, var(--red-400))" : "var(--main-color, var(--brand-experiment, var(--brand-500)))", "important"
             )}

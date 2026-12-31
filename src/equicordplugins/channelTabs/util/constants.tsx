@@ -4,16 +4,13 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { definePluginSettings, migratePluginSetting } from "@api/Settings";
-import { StartupTabs } from "@equicordplugins/channelTabs/components/ChannelTabsContainer";
+import { definePluginSettings } from "@api/Settings";
+import { SettingsGroup, StartupTabs } from "@equicordplugins/channelTabs/components/ChannelTabsContainer";
 import { classNameFactory } from "@utils/css";
 import { Logger } from "@utils/Logger";
 import { makeRange, OptionType } from "@utils/types";
 
 import { Bookmarks, SavedTab } from "./types";
-
-migratePluginSetting("ChannelTabs", "bookmarksOpenInNewTab", "bookmarksIndependentFromTabs");
-migratePluginSetting("ChannelTabs", "widerBookmarks", "widerTabsAndBookmarks");
 
 export const cl = classNameFactory("vc-channeltabs-");
 export const logger = new Logger("ChannelTabs");
@@ -30,6 +27,10 @@ export const bookmarkFolderColors = {
 } as const;
 
 export const settings = definePluginSettings({
+    startupGroup: {
+        type: OptionType.COMPONENT,
+        component: () => <SettingsGroup id="startup" name="Startup" />
+    },
     onStartup: {
         type: OptionType.SELECT,
         description: "On startup",
@@ -50,6 +51,10 @@ export const settings = definePluginSettings({
         type: OptionType.COMPONENT,
         default: {} as Record<string, SavedTab[]>
     },
+    bookmarksGroup: {
+        type: OptionType.COMPONENT,
+        component: () => <SettingsGroup id="bookmarks" name="Bookmarks" />
+    },
     bookmarks: {
         type: OptionType.CUSTOM,
         description: "Saved bookmarks per account",
@@ -57,38 +62,41 @@ export const settings = definePluginSettings({
         hidden: true
     },
     showBookmarkBar: {
-        description: "Show bookmarks next to your tabs",
+        description: "Show a bookmark bar below your tabs",
         type: OptionType.BOOLEAN,
         default: true
     },
-    bookmarksOpenInNewTab: {
-        type: OptionType.BOOLEAN,
-        description: "Open bookmarks in their own tab instead of replacing the current one",
-        default: true
-    },
-    widerBookmarks: {
-        description: "Extend the length of bookmarks for larger monitors",
+    bookmarkFolderDropdown: {
+        description: "Open folders on the bookmark bar as a dropdown that closes once you pick a bookmark",
         type: OptionType.BOOLEAN,
         default: false
     },
+    showBookmarks: {
+        description: "Show the bookmarks button in the header bar when the bookmark bar is hidden",
+        type: OptionType.BOOLEAN,
+        default: true
+    },
+    bookmarkClickAction: {
+        type: OptionType.SELECT,
+        description: "What clicking a bookmark does",
+        options: [
+            { label: "Replace the current tab", value: "replace", default: true },
+            { label: "Open a new tab", value: "newTab" },
+            { label: "Highlight the bookmark and leave your tabs alone", value: "highlight" }
+        ]
+    },
     bookmarkNotificationDot: {
-        description: "Show notification dot for bookmarks",
+        description: "Show unread badges on bookmarks",
         type: OptionType.BOOLEAN,
         default: true
     },
-    persistUnreadCountFallback: {
-        description: "Persist unread badge fallbacks across reloads for tabs and bookmarks",
-        type: OptionType.BOOLEAN,
-        default: true
-    },
-    showStatusIndicators: {
-        description: "Show status indicators for DM's",
-        type: OptionType.BOOLEAN,
-        default: true
+    appearanceGroup: {
+        type: OptionType.COMPONENT,
+        component: () => <SettingsGroup id="appearance" name="Tab appearance" />
     },
     tabWidthScale: {
         type: OptionType.SLIDER,
-        description: "Tab and bookmark width (percentage)",
+        description: "Tab width (percentage)",
         markers: [50, 75, 100, 125, 150, 175, 200],
         default: 100,
         stickToMarkers: false
@@ -106,6 +114,16 @@ export const settings = definePluginSettings({
             { label: "Right side (after content)", value: "right" }
         ]
     },
+    showStatusIndicators: {
+        description: "Show status indicators for DM's",
+        type: OptionType.BOOLEAN,
+        default: true
+    },
+    persistUnreadCountFallback: {
+        description: "Persist unread badge fallbacks across reloads for tabs and bookmarks",
+        type: OptionType.BOOLEAN,
+        default: true
+    },
     openNewTabsInCompactMode: {
         type: OptionType.BOOLEAN,
         description: "Open all newly created tabs in compact mode by default",
@@ -120,6 +138,10 @@ export const settings = definePluginSettings({
         type: OptionType.BOOLEAN,
         description: "Automatically expand compact tabs on hover to show the full channel name",
         default: true
+    },
+    navigationGroup: {
+        type: OptionType.COMPONENT,
+        component: () => <SettingsGroup id="navigation" name="Opening tabs" />
     },
     openInNewTabAutoSwitch: {
         type: OptionType.BOOLEAN,

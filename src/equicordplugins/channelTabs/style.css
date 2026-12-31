@@ -1,6 +1,7 @@
 .vc-channeltabs-tab[data-channel-tab-id] {
     flex-basis: calc((var(--space-192) + var(--space-48)) * var(--vc-channeltabs-width-scale));
     max-width: calc((var(--space-192) + var(--space-48)) * var(--vc-channeltabs-width-scale));
+    height: 38px;
 }
 
 /* below 56px discord only shows the icon */
@@ -25,6 +26,29 @@
     }
 }
 
+.vc-channeltabs-group {
+    align-items: center;
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-strong);
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: var(--space-8);
+}
+
+.vc-channeltabs-group:not(.vc-channeltabs-group-startup) {
+    margin-top: var(--space-8);
+}
+
+.vc-channeltabs-group-startup.vc-channeltabs-group-collapsed
+    ~ :not(.vc-channeltabs-group-bookmarks, .vc-channeltabs-group-bookmarks ~ *),
+.vc-channeltabs-group-bookmarks.vc-channeltabs-group-collapsed
+    ~ :not(.vc-channeltabs-group-appearance, .vc-channeltabs-group-appearance ~ *),
+.vc-channeltabs-group-appearance.vc-channeltabs-group-collapsed
+    ~ :not(.vc-channeltabs-group-navigation, .vc-channeltabs-group-navigation ~ *),
+.vc-channeltabs-group-navigation.vc-channeltabs-group-collapsed ~ * {
+    display: none !important;
+}
+
 .vc-channeltabs-startup-tab {
     display: flex;
     align-items: center;
@@ -34,7 +58,8 @@
 
 .vc-channeltabs-notification-badge {
     color: var(--white-500);
-    border-radius: 50%;
+    border-radius: 8px;
+    box-sizing: border-box;
     min-width: 16px;
     height: 16px;
     font-size: 11px;
@@ -52,7 +77,57 @@
     color: inherit;
 }
 
-.vc-channeltabs-container {
+.vc-channeltabs-bookmark-button {
+    position: relative;
+}
+
+.vc-channeltabs-bookmark-button > .vc-channeltabs-notification-badge {
+    pointer-events: none;
+    position: absolute;
+    right: -6px;
+    top: -4px;
+}
+
+[data-fullscreen]:has(> .vc-channeltabs-bar) {
+    grid-template-rows: [top] min-content [titleBarEnd] min-content [noticeEnd] 1fr [end];
+}
+
+[data-window-chrome]:has(+ .vc-channeltabs-bar) {
+    align-self: start;
+}
+
+.vc-channeltabs-bar {
+    display: flex;
+    gap: var(--space-4);
+    grid-area: titleBar;
+    margin-top: var(--custom-app-top-bar-height);
+    overflow-x: auto;
+    padding: var(--space-4) var(--space-8);
+    scrollbar-width: none;
+}
+
+.vc-channeltabs-bar-item {
+    border-radius: var(--radius-sm);
+    display: flex;
+    flex-shrink: 0;
+}
+
+.vc-channeltabs-bar-item-expanded {
+    background-color: var(--background-mod-subtle);
+}
+
+.vc-channeltabs-bar-item > .vc-channeltabs-row {
+    margin-inline-start: 0;
+    max-width: 180px;
+}
+
+.vc-channeltabs-bar-item .vc-channeltabs-row-main,
+.vc-channeltabs-folder-popout .vc-channeltabs-row-main {
+    height: 28px;
+}
+
+.vc-channeltabs-popout,
+.vc-channeltabs-bar {
     /* folders saved by older versions use these as their color */
     --channeltabs-red: var(--danger-color, #f23f42);
     --channeltabs-blue: #0052b6;
@@ -62,63 +137,96 @@
     --channeltabs-white: #fff;
     --channeltabs-orange: #e67e22;
     --channeltabs-pink: #ff73fa;
-
-    align-items: center;
-    display: flex;
-    flex: 0 1 auto;
-    gap: var(--space-4);
-    margin-inline-start: auto;
-    max-width: 50%;
-    min-width: 72px;
-    -webkit-app-region: no-drag;
 }
 
-.vc-channeltabs-scroller {
-    align-items: center;
-    display: flex;
-    gap: var(--space-4);
-    overflow-x: auto;
+.vc-channeltabs-popout {
+    background: var(--background-surface-high);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-high);
+    box-sizing: border-box;
+    padding: var(--space-8);
+    width: 300px;
 }
 
-.vc-channeltabs-scroller::-webkit-scrollbar {
-    display: none;
+.vc-channeltabs-folder-popout {
+    max-height: 400px;
+    max-width: 240px;
+    overflow-y: auto;
+    padding: var(--space-4);
+    width: max-content;
 }
 
-.vc-channeltabs-bookmarks {
-    flex: 0 1 auto;
-    min-width: 0;
+.vc-channeltabs-folder-popout > .vc-channeltabs-row {
+    margin-inline-start: 0;
 }
 
-.vc-channeltabs-bookmark-star-checked {
-    color: var(--main-color, var(--brand-experiment, var(--brand-500)));
+.vc-channeltabs-rows {
+    border-top: 1px solid var(--border-subtle);
+    max-height: 400px;
+    overflow-y: auto;
+    padding-top: var(--space-8);
 }
 
-.vc-channeltabs-bookmark {
+.vc-channeltabs-row {
     align-items: center;
     border-radius: var(--radius-sm);
-    box-sizing: border-box;
     color: var(--interactive-text-default);
     cursor: pointer;
     display: flex;
-    flex-shrink: 0;
-    gap: var(--space-8);
-    height: var(--size-32);
-    max-width: calc(8rem * var(--vc-channeltabs-width-scale, 1));
-    padding-inline: var(--space-8);
     position: relative;
 }
 
-.vc-channeltabs-bookmark:hover {
+.vc-channeltabs-row:hover {
     background-color: var(--interactive-background-hover);
     color: var(--interactive-text-hover);
 }
 
-.vc-channeltabs-bookmark.vc-channeltabs-wider {
-    max-width: calc(12rem * var(--vc-channeltabs-width-scale, 1));
+.vc-channeltabs-row-viewed {
+    background-color: var(--background-mod-strong);
+    color: var(--interactive-text-active);
 }
 
-.vc-channeltabs-bookmark > :not(.vc-channeltabs-name-text) {
+.vc-channeltabs-row-main {
+    align-items: center;
+    box-sizing: border-box;
+    display: flex;
+    flex: 1;
+    gap: var(--space-8);
+    height: var(--size-32);
+    min-width: 0;
+    padding-inline: var(--space-8);
+}
+
+.vc-channeltabs-row-main > :not(.vc-channeltabs-name-text) {
     flex-shrink: 0;
+}
+
+.vc-channeltabs-row-main > .vc-channeltabs-notification-badge {
+    margin-inline-start: auto;
+}
+
+.vc-channeltabs-row-nested {
+    margin-inline-start: var(--space-16);
+}
+
+.vc-channeltabs-toggle-current {
+    margin-block: var(--space-8);
+}
+
+.vc-channeltabs-open-all {
+    display: none;
+    padding: var(--space-8);
+}
+
+.vc-channeltabs-row:hover .vc-channeltabs-open-all,
+.vc-channeltabs-row:focus-within .vc-channeltabs-open-all {
+    display: flex;
+}
+
+.vc-channeltabs-empty {
+    color: var(--text-muted);
+    padding: var(--space-8);
 }
 
 .vc-channeltabs-bookmark-icon {
@@ -128,121 +236,45 @@
     text-align: center;
 }
 
-.vc-channeltabs-search {
-    background: var(--background-surface-high);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-sm);
-    box-shadow: var(--shadow-high);
-    box-sizing: border-box;
-    padding: var(--space-8);
-    width: 280px;
+.vc-channeltabs-row-dragging {
+    opacity: 0.5;
 }
 
-.vc-channeltabs-search-results {
-    margin-top: var(--space-8);
-    max-height: 320px;
-    overflow-y: auto;
+.vc-channeltabs-row-drop-inside {
+    background-color: var(--interactive-background-hover);
+    outline: 1px solid var(--main-color, var(--brand-experiment, var(--brand-500)));
+    outline-offset: -1px;
 }
 
-.vc-channeltabs-search-result {
-    max-width: none;
-}
-
-.vc-channeltabs-search-empty {
-    color: var(--text-muted);
-    padding: var(--space-8);
-}
-
-/* Drag and drop visual feedback */
-.vc-channeltabs-bookmarks-drop-target {
-    background-color: color-mix(
-        in srgb,
-        var(--main-color, var(--brand-experiment, var(--brand-500))) 15%,
-        transparent
-    );
-    border: 1px dashed
-        color-mix(
-            in srgb,
-            var(--main-color, var(--brand-experiment, var(--brand-500))) 65%,
-            transparent
-        );
-    border-radius: 6px;
-}
-
-.vc-channeltabs-bookmark.vc-channeltabs-bookmark-dragging {
-    opacity: 0.55;
-    transform: scale(0.98);
-}
-
-.vc-channeltabs-bookmark.vc-channeltabs-bookmark-drop-target {
-    border-color: color-mix(
-        in srgb,
-        var(--main-color, var(--brand-experiment, var(--brand-500))) 70%,
-        var(--border-subtle)
-    );
-    box-shadow: inset 0 0 0 1px
-        color-mix(
-            in srgb,
-            var(--main-color, var(--brand-experiment, var(--brand-500))) 35%,
-            transparent
-        );
-}
-
-.vc-channeltabs-bookmark.vc-channeltabs-bookmark-drop-before::before,
-.vc-channeltabs-bookmark.vc-channeltabs-bookmark-drop-after::after {
-    content: "";
-    position: absolute;
-    top: 3px;
-    bottom: 3px;
-    width: 2px;
-    border-radius: 999px;
+.vc-channeltabs-row-drop-before::before,
+.vc-channeltabs-row-drop-after::after {
     background-color: var(--main-color, var(--brand-experiment, var(--brand-500)));
-    box-shadow: 0 0 0 1px
-        color-mix(
-            in srgb,
-            var(--main-color, var(--brand-experiment, var(--brand-500))) 30%,
-            transparent
-        );
+    content: "";
+    height: 2px;
+    left: 0;
+    position: absolute;
+    right: 0;
 }
 
-.vc-channeltabs-bookmark.vc-channeltabs-bookmark-drop-before::before {
-    left: -3px;
+.vc-channeltabs-row-drop-before::before {
+    top: -1px;
 }
 
-.vc-channeltabs-bookmark.vc-channeltabs-bookmark-drop-after::after {
-    right: -3px;
+.vc-channeltabs-row-drop-after::after {
+    bottom: -1px;
 }
 
-.vc-channeltabs-bookmark.vc-channeltabs-bookmark-drop-before {
-    transform: translateX(5px);
+.vc-channeltabs-bar-item .vc-channeltabs-row-drop-before::before,
+.vc-channeltabs-bar-item .vc-channeltabs-row-drop-after::after {
+    height: auto;
+    inset-block: 0;
+    width: 2px;
 }
 
-.vc-channeltabs-bookmark.vc-channeltabs-bookmark-drop-after {
-    transform: translateX(-5px);
+.vc-channeltabs-bar-item .vc-channeltabs-row-drop-before::before {
+    right: auto;
 }
 
-.vc-channeltabs-bookmark.vc-channeltabs-folder-drop-target {
-    background-color: color-mix(
-        in srgb,
-        var(--main-color, var(--brand-experiment, var(--brand-500))) 22%,
-        transparent
-    );
-    border: 1px solid
-        color-mix(
-            in srgb,
-            var(--main-color, var(--brand-experiment, var(--brand-500))) 80%,
-            var(--border-subtle)
-        );
-    transform: scale(1.03);
-    box-shadow: 0 0 0 2px
-        color-mix(
-            in srgb,
-            var(--main-color, var(--brand-experiment, var(--brand-500))) 20%,
-            transparent
-        );
-}
-
-.vc-channeltabs-bookmark.vc-channeltabs-folder-expanded {
-    background-color: var(--background-base-low);
-    color: var(--text-default);
+.vc-channeltabs-bar-item .vc-channeltabs-row-drop-after::after {
+    left: auto;
 }

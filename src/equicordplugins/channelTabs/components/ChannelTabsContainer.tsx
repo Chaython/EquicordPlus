@@ -7,28 +7,25 @@
 import { Button } from "@components/Button";
 import { Flex } from "@components/Flex";
 import { Heading } from "@components/Heading";
+import { ChevronSmallDownIcon, ChevronSmallUpIcon } from "@components/Icons";
 import { bookmarkPlaceholderName, ChannelTabsStore, cl, SavedTab, settings, toSavedTab } from "@equicordplugins/channelTabs/util";
-import { ContextMenuApi, UserStore, useStateFromStores } from "@webpack/common";
-import { CSSProperties } from "react";
+import { Clickable, UserStore, useState } from "@webpack/common";
 
-import BookmarkContainer, { BookmarkIcon } from "./BookmarkContainer";
-import { BasicContextMenu } from "./ContextMenus";
+import { BookmarkIcon } from "./BookmarkContainer";
 
-export default function BookmarkBar() {
-    const { showBookmarkBar, tabWidthScale } = settings.use(["showBookmarkBar", "tabWidthScale"]);
-    const userId = useStateFromStores([UserStore], () => UserStore.getCurrentUser()?.id);
-
-    if (!showBookmarkBar || !userId) return null;
+export function SettingsGroup({ id, name }: { id: string; name: string; }) {
+    const [isOpen, setIsOpen] = useState(true);
+    const Arrow = isOpen ? ChevronSmallUpIcon : ChevronSmallDownIcon;
 
     return (
-        <div
-            className={cl("container")}
-            style={{ "--vc-channeltabs-width-scale": tabWidthScale / 100 } as CSSProperties}
-            onContextMenu={e => ContextMenuApi.openContextMenu(e, () => <BasicContextMenu />)}
-            onDoubleClick={e => e.stopPropagation()}
+        <Clickable
+            className={cl("group", `group-${id}`, { "group-collapsed": !isOpen })}
+            aria-expanded={isOpen}
+            onClick={() => setIsOpen(!isOpen)}
         >
-            <BookmarkContainer userId={userId} />
-        </div>
+            <Heading tag="h4">{name}</Heading>
+            <Arrow width={16} height={16} />
+        </Clickable>
     );
 }
 
@@ -37,16 +34,18 @@ export function StartupTabs({ setValue }: { setValue: (value: Record<string, Sav
     const { tabSet } = settings.use(["tabSet"]);
 
     return (
-        <>
+        <Flex flexDirection="column" gap="8px">
             <Heading>Startup tabs</Heading>
-            <Flex flexWrap="wrap" gap="8px">
-                {tabSet[id]?.map((tab, i) => (
-                    <div key={i} className={cl("startup-tab")}>
-                        <BookmarkIcon bookmark={{ ...tab, name: "" }} />
-                        {bookmarkPlaceholderName(tab)}
-                    </div>
-                ))}
-            </Flex>
+            {tabSet[id]?.length > 0 && (
+                <Flex flexWrap="wrap" gap="8px">
+                    {tabSet[id].map((tab, i) => (
+                        <div key={i} className={cl("startup-tab")}>
+                            <BookmarkIcon bookmark={{ ...tab, name: "" }} />
+                            {bookmarkPlaceholderName(tab)}
+                        </div>
+                    ))}
+                </Flex>
+            )}
             <Button
                 onClick={() => setValue({
                     ...tabSet,
@@ -57,6 +56,6 @@ export function StartupTabs({ setValue }: { setValue: (value: Record<string, Sav
                     }))
                 })}
             >Set to currently open tabs</Button>
-        </>
+        </Flex>
     );
 }
